@@ -1,0 +1,37 @@
+{
+  "title": "Vehicle damage claim",
+  "type": "object",
+  "required": ["description", "incidentDate"],
+  "properties": {
+    "damageType": {
+      "type": "string",
+      "title": "Damage type",
+      "enum": ["glass", "body", "engine"]
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "minLength": 10
+    },
+    "incidentDate": {
+      "type": "string",
+      "title": "Incident date",
+      "format": "date"
+    }
+  },
+  "if": {
+    "properties": { "damageType": { "const": "glass" } },
+    "required": ["damageType"]
+  },
+  "then": {
+    "properties": {
+      "crackLength": {
+        "type": "number",
+        "title": "Crack length (mm)",
+        "minimum": 1,
+        "maximum": 200
+      }
+    },
+    "required": ["crackLength"]
+  }
+}
