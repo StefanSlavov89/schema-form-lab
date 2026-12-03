@@ -119,6 +119,42 @@ Take `happy-path.spec.ts › glass damage with a valid crack length`:
 - [ ] "Break it on purpose" check: change app/schema and confirm the right test fails
 - [ ] CI pipeline (install, browsers, run tests, upload HTML report)
 
+## Next steps (planned)
+
+1. **Schema reader:** turn the schema into a flat list of field rules: name, field kind, required,
+   min/max, minLength, enum options, and conditions ("visible and required only when
+   damageType = glass"). Pure TypeScript, tested without a browser.
+2. **Test engine:** loop over those rules and generate Playwright tests:
+   - required fields: leave empty → expect the "required" error on that field
+   - numbers: boundary values `min − 1`, `min`, `max`, `max + 1`
+   - text: `minLength − 1` (error) and `minLength` (valid)
+   - enums: the dropdown shows exactly the schema's options
+   - conditional fields: hidden by default; shown and required when the condition is met;
+     hidden again when it no longer is
+
+   A spec file per form then shrinks to a few lines: load the schema, call the engine.
+3. **"Fill everything valid" helper:** fill every currently visible field with valid data,
+   so hand-written scenario tests don't break when a new required field is added.
+4. **Break it on purpose:** deliberately break the app (suppress an error, hide a field, change
+   a limit) and confirm that exactly the right generated test fails. This proves the suite
+   catches real regressions instead of always passing.
+5. **CI pipeline:** `npm ci` → install browsers → run tests → upload the HTML report as an
+   artifact. Written for GitHub Actions here; the same steps map directly to other CI tools
+   such as Bitbucket Pipelines or GitLab CI.
+
+## Ideas beyond this prototype
+
+- **API level:** the same JSON Schema can validate REST payloads (for example with Ajv, the
+  validator RJSF itself uses), to check that backend and frontend enforce the same rules, and
+  to generate invalid payloads for API negative tests.
+- **Test data through API/DB, not the UI:** set up preconditions directly, so E2E tests stay
+  fast and focus on the flow under test.
+- **More forms, zero new test code:** add a schema file, get a generated suite for it.
+- **Multi-step workflows:** a page object per workflow step, with the engine applied to each
+  step's form.
+- **Scale and diagnostics:** more browser projects, sharding in CI, traces and screenshots on
+  failure.
+
 ## How it was built
 
 Built step by step with an AI coding assistant (Claude Code) as a pair programmer.
